@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { fetchCurrentUser, loginWithBasicAuth } from "./api";
+import { fetchCurrentUser, loginWithBasicAuth, registerAccount } from "./api";
 import "./styles.css";
 
-/** Main React component for the milestone login walkthrough. */
 function App() {
+  const [authMode, setAuthMode] = useState("login");
   const [email, setEmail] = useState("student@bht-quickshare.local");
+  const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("Password123!");
   const [accessToken, setAccessToken] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -18,10 +19,12 @@ function App() {
     setError("");
 
     try {
-      const loginResponse = await loginWithBasicAuth(email, password);
-      setAccessToken(loginResponse.accessToken);
+      const authResponse = authMode === "login"
+        ? await loginWithBasicAuth(email, password)
+        : await registerAccount({ email, displayName, password });
 
-      const me = await fetchCurrentUser(loginResponse.accessToken);
+      setAccessToken(authResponse.accessToken);
+      const me = await fetchCurrentUser(authResponse.accessToken);
       setCurrentUser(me);
     } catch (loginError) {
       setAccessToken(null);
@@ -38,22 +41,35 @@ function App() {
     setError("");
   }
 
+  function switchMode(nextMode) {
+    setAuthMode(nextMode);
+    setError("");
+    setCurrentUser(null);
+    setAccessToken(null);
+  }
+
+  const isRegistering = authMode === "register";
+
   return (
     <main className="app-shell">
       <section className="intro">
         <p className="eyebrow">BHT QuickShare</p>
-        <h1>Milestone 1 authentication walkthrough</h1>
+        <h1>Borrow what you need on campus.</h1>
         <p>
-          Login starts with Basic Authentication. After the backend returns a JWT, the frontend keeps it
-          only in React memory and uses it to call the protected user endpoint.
+          Create urgent lending requests, find available helpers nearby, and keep handovers and returns
+          easy to coordinate.
         </p>
       </section>
 
-      <section className="panel" aria-labelledby="login-title">
+      <section className="panel" aria-labelledby="auth-title">
         <div className="panel-header">
           <div>
-            <h2 id="login-title">Sign in</h2>
-            <p>Use the seeded test account or your configured demo user.</p>
+            <h2 id="auth-title">{isRegistering ? "Create account" : "Welcome back"}</h2>
+            <p>
+              {isRegistering
+                ? "Join the campus lending network."
+                : "Sign in to view and manage campus lending requests."}
+            </p>
           </div>
           {currentUser && (
             <button className="secondary-button" type="button" onClick={handleLogout}>
@@ -62,7 +78,39 @@ function App() {
           )}
         </div>
 
+        {!currentUser && (
+          <div className="mode-switch" aria-label="Authentication mode">
+            <button
+              className={authMode === "login" ? "active" : ""}
+              type="button"
+              onClick={() => switchMode("login")}
+            >
+              Login
+            </button>
+            <button
+              className={authMode === "register" ? "active" : ""}
+              type="button"
+              onClick={() => switchMode("register")}
+            >
+              Register
+            </button>
+          </div>
+        )}
+
         <form className="login-form" onSubmit={handleLogin}>
+          {isRegistering && (
+            <label>
+              Name
+              <input
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                type="text"
+                minLength="2"
+                maxLength="80"
+                required
+              />
+            </label>
+          )}
           <label>
             Email
             <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
@@ -77,7 +125,7 @@ function App() {
             />
           </label>
           <button className="primary-button" disabled={isLoading} type="submit">
-            {isLoading ? "Signing in..." : "Login and load /api/me"}
+            {isLoading ? "Please wait..." : isRegistering ? "Create account" : "Login"}
           </button>
         </form>
 
@@ -85,7 +133,7 @@ function App() {
 
         {currentUser && (
           <div className="user-card">
-            <h3>Current user from /api/me</h3>
+            <h3>Your profile</h3>
             <dl>
               <div>
                 <dt>ID</dt>
@@ -109,7 +157,7 @@ function App() {
 
         {accessToken && (
           <p className="security-note">
-            JWT is active in memory for this session. It is not stored in Local Storage.
+            Your campus lending session is active until you log out or close this browser tab.
           </p>
         )}
       </section>

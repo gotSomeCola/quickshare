@@ -4,7 +4,6 @@ if (!API_BASE_URL) {
   throw new Error("VITE_API_BASE_URL must be configured in the frontend environment.");
 }
 
-/** Sends the first login request with Basic Authentication and receives a JWT. */
 export async function loginWithBasicAuth(email, password) {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
@@ -20,7 +19,26 @@ export async function loginWithBasicAuth(email, password) {
   return response.json();
 }
 
-/** Calls the protected /api/me endpoint with an in-memory JWT. */
+export async function registerAccount({ email, displayName, password }) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, displayName, password })
+  });
+
+  if (response.status === 409) {
+    throw new Error("An account with this email already exists.");
+  }
+
+  if (!response.ok) {
+    throw new Error("Registration failed. Please check your details and try again.");
+  }
+
+  return response.json();
+}
+
 export async function fetchCurrentUser(accessToken) {
   const response = await fetch(`${API_BASE_URL}/api/me`, {
     headers: {
@@ -29,7 +47,7 @@ export async function fetchCurrentUser(accessToken) {
   });
 
   if (!response.ok) {
-    throw new Error("The protected user endpoint could not be loaded.");
+    throw new Error("Your profile could not be loaded.");
   }
 
   return response.json();

@@ -1,6 +1,6 @@
 # BHT QuickShare - Milestone 1
 
-This repository contains the Milestone 1 login walkthrough for **BHT QuickShare**.
+This repository contains the Milestone 1 authentication slice for **BHT QuickShare**, a campus emergency lending system for BHT students and staff.
 
 The implementation follows the exercise requirements:
 

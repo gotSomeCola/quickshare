@@ -80,6 +80,32 @@ h1 {
   gap: 16px;
 }
 
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #edf1f5;
+}
+
+.mode-switch button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  color: #52616f;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.mode-switch button.active {
+  color: #1f2933;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(31, 41, 51, 0.12);
+}
+
 label {
   display: grid;
   gap: 8px;
